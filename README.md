@@ -1,10 +1,60 @@
 # Lotería 🎴
 
-Presentador digital de **cartas de lotería personalizadas** para Android, más los **24 tableros imprimibles** que lo acompañan.
+**Crea tu propia lotería mexicana** con fotos, dibujos o cualquier imagen, juega con ella en el teléfono o la tablet e imprime los tableros para tus invitados.
 
-El cantor carga sus propias imágenes en la app, la app las baraja y las muestra en grande una por una, y cada jugador marca su tabla impresa. Está diseñada para un **Galaxy S26 Ultra** y una **Galaxy Tab S11 Ultra**, sobre la estructura de Samsung **One UI** con un toque de fiesta mexicana: muro rosa mexicano y papel picado.
+La app convierte cada imagen en una carta con el estilo clásico de la lotería: marco de color, marco crema, zigzag, número y leyenda. Los colores salen de la propia imagen, la baraja se reparte en tableros únicos y, a la hora de jugar, el cantor muestra cada carta en grande.
 
-![Galería y juego](docs/images/comp-galeria.png)
+> Las cartas de este README son una **baraja de ejemplo** (el gallo, la luna, el sol…) generada con [`tools/baraja_ejemplo.py`](tools/baraja_ejemplo.py). La idea es que hagas **tu propia baraja**: tu familia, tus mascotas, tu salón de clases o los chistes locales de tu fiesta.
+
+![Baraja de ejemplo](docs/images/baraja-ejemplo.png)
+
+---
+
+## Qué hace
+
+| Paso | En la app |
+|---|---|
+| **1. Crea un juego** | Cada juego (baraja) tiene sus propias cartas y tableros: "Navidad familiar", "Cumpleaños de Lara", "Clase de 3.º B"… |
+| **2. Crea tus cartas** | Elige una o varias imágenes de tu galería. Cada una entra al molde de la carta con colores automáticos; ajústala con los dedos y escribe la leyenda. |
+| **3. Genera los tableros** | La app reparte las cartas en tableros 4×4 o 3×3 únicos y te avisa si te faltan cartas. |
+| **4. Imprime** | Exporta un PDF de tableros y de cartas para imprimir en casa (Carta o A4) o en imprenta (con rebase). |
+| **5. Juega** | El cantor baraja y muestra cada carta en pantalla completa, con contador "12 / 54" y la pantalla siempre encendida. |
+
+| Inicio | Detalle del juego |
+|---|---|
+| ![Inicio](docs/images/v2-inicio.png) | ![Cartas, selección, faltantes, tableros y ajustes](docs/images/v2-detalle.png) |
+
+### Editor de cartas
+
+![Editor en teléfono y tablet](docs/images/v2-editor.png)
+
+- **Molde clásico:** marco exterior, marco interior crema y zigzag ondulado, igual que una carta de lotería impresa.
+- **Colores automáticos** a partir de la paleta de la imagen: el exterior toma el color dominante y el zigzag un secundario suavizado. El número y la leyenda van en blanco o negro según el contraste.
+- **Gestos:** pellizca para cambiar el tamaño y arrastra para mover la imagen dentro del zigzag. Una **guía rosa** aparece, y la imagen se ajusta, al quedar centrada en X o en Y.
+- **Colores a tu gusto** para cada elemento: paleta de la imagen, colores de Lotería o selector libre (rueda, brillo y HEX).
+- **Leyenda** en mayúsculas, centrada, hasta 2 líneas, con tamaño automático (tipografía Lexend).
+- **Varias imágenes a la vez:** trabaja en cola ("Carta 3 de 20") y guarda todas juntas.
+- **Consejo:** las imágenes PNG con fondo transparente quedan sobre el zigzag como en las cartas tradicionales; la app lo recuerda si la imagen tiene fondo.
+- En **tablet u horizontal**, la carta va a la izquierda y las capas a la derecha.
+
+### Juegos y tableros
+
+- **Mínimo de cartas:** se calcula con el mismo generador de tableros (tableros distintos, reparto parejo y dos tableros que comparten como máximo la mitad de sus casillas). Por ejemplo, 24 tableros 4×4 necesitan **36 cartas**. Si faltan, un aviso indica cuántas.
+- **Rebarajar:** al añadir o eliminar cartas, o al cambiar el número o el tamaño de los tableros, la app avisa que los tableros se generarán de nuevo. Editar el diseño de una carta no rebaraja.
+- **Visor de tableros:** desliza entre tablas y pellizca para acercar.
+- **Exportar PDF** con Compartir: tableros, cartas (9 por hoja, con línea de corte) o ambos; **casa Carta**, **casa A4** o **imprenta Carta** con 3 mm de rebase.
+
+### Jugar
+
+![Juego en teléfono](docs/images/comp-juego.png)
+
+- Baraja **Fisher–Yates** y **una carta por gesto**, para que un deslizamiento rápido nunca se salte una carta.
+- Carta completa sobre fondo oscuro, **pantalla siempre encendida** y contador con barra de avance.
+- **Reiniciar** vuelve a barajar; **Salir** pide confirmación. Al pasar de la última carta aparece "Se acabaron las cartas".
+- El mazo y la carta actual **sobreviven a rotaciones y al cierre del proceso**.
+- En la tablet en vertical la carta ocupa casi todo el ancho, ideal para que todos la vean desde el lugar del cantor.
+
+![Tablet](docs/images/comp-tablet.png)
 
 ---
 
@@ -12,44 +62,13 @@ El cantor carga sus propias imágenes en la app, la app las baraja y las muestra
 
 | Carpeta | Qué hay |
 |---|---|
-| [`android/`](android) | Proyecto Android completo (Kotlin + Jetpack Compose, Material 3, una sola Activity) |
-| [`cards/normalized/`](cards/normalized) | Las 54 cartas del MVP, normalizadas a 1500 × 2125 px y sin bordes negros |
-| [`tools/cards_tool.py`](tools/cards_tool.py) | Script que detecta y recorta las cartas desde capturas de pantalla y las normaliza |
-| [`tools/tableros/`](tools/tableros) | Generador de los 24 tableros 4×4 en PDF tamaño Carta, más los PDF ya generados |
-| [`design/comps/`](design/comps) | Comps en HTML: v1 (galería y juego) y v2 (juegos, editor de cartas, tableros) |
+| [`android/`](android) | La app: Kotlin + Jetpack Compose (Material 3), una sola Activity |
+| [`cards/ejemplo/`](cards/ejemplo) | Baraja de ejemplo de 24 cartas (750 × 1063 px) |
+| [`tools/baraja_ejemplo.py`](tools/baraja_ejemplo.py) | Dibuja la baraja de ejemplo con el mismo molde que el editor |
+| [`tools/tableros/`](tools/tableros) | Generador de tableros en PDF desde una carpeta de cartas |
+| [`tools/cards_tool.py`](tools/cards_tool.py) | Limpia cartas capturadas de pantalla (marco negro, tamaños distintos) y las normaliza |
+| [`design/comps/`](design/comps) | Comps en HTML: v1 (galería y juego) y v2 (juegos, editor, tableros) |
 | [`docs/`](docs) | Contexto del producto, sistema de diseño, guía de impresión e imágenes |
-
-## La app
-
-### Juegos (barajas)
-- La pantalla de inicio lista los **juegos**. Cada uno tiene sus propias cartas y tableros, número de tableros (24 por defecto) y tamaño (**4×4** o **3×3**).
-- Dentro de un juego, la barra inferior lleva a **Cartas**, **Tableros** y **Ajustes**. El muro rosa con papel picado muestra el nombre y los números del juego.
-- **Pulsación larga** en una carta activa la selección múltiple ("Todas", "Eliminar"). Tocar una carta la abre en el editor.
-- **Mínimo de cartas:** se calcula con el mismo generador de tableros (tableros distintos, reparto parejo y dos tableros comparten como máximo la mitad de sus casillas). Por ejemplo, 24 tableros 4×4 necesitan **36 cartas**. Si faltan, un aviso ámbar indica cuántas, y "Jugar" y "Exportar" lo recuerdan.
-- **Rebarajar:** al **añadir o eliminar** cartas, o al cambiar el número o tamaño de tableros, la app avisa que los tableros se generarán de nuevo al azar. Editar el diseño de una carta **no** rebaraja.
-- **Tableros:** cuadrícula de tablas. Al tocar una se abre el visor, donde se desliza entre tablas y se pellizca para acercar.
-- **Exportar PDF** (con Compartir): tableros, cartas (9 por hoja con línea de corte) o ambos; **casa Carta**, **casa A4** o **imprenta Carta** con 3 mm de rebase.
-- **Migración:** las cartas de la versión anterior pasan tal cual a "Mi primera lotería". Si son las 54 originales (se reconocen por su huella SHA-256), conserva los **24 tableros ya impresos**.
-
-### Editor de cartas
-- "Crear cartas" abre el Photo Picker (una o varias imágenes). Con varias trabaja en **cola** ("Carta 3 de 20", Anterior y Siguiente) y guarda todas juntas.
-- Cada imagen entra en el **molde de las cartas originales**: marco exterior, marco interior crema y zigzag ondulado. Los colores salen solos de la **paleta de la imagen**: exterior con el dominante, zigzag con un secundario suavizado, y número y leyenda en blanco o negro según el contraste.
-- **Pellizcar** cambia el tamaño y **arrastrar** mueve la imagen dentro del zigzag. Una **guía rosa** aparece y la imagen se ajusta cuando queda centrada en X o en Y.
-- Cada elemento se puede recolorear con la paleta de la imagen, los colores de Lotería o un **selector libre** (rueda, brillo y HEX). La leyenda y el número no cambian de tamaño ni de color.
-- **Leyenda:** mayúsculas automáticas, centrada, hasta **2 líneas**, con tamaño que se ajusta solo (tipografía Lexend).
-- Si la imagen no tiene transparencia, un aviso recomienda usar **PNG con fondo transparente**.
-- En **tablet u horizontal**, la carta va a la izquierda y las capas (Marco exterior, Marco interior, Zigzag) a la derecha.
-### Juego
-- Baraja **Fisher–Yates** y `HorizontalPager` con **una carta por gesto**, para que un deslizamiento rápido nunca se salte una carta.
-- Muestra la imagen completa (`ContentScale.Fit`) sobre fondo oscuro, con la **pantalla siempre encendida**.
-- Contador **"12 / 54"** con barra de avance.
-- **Reiniciar** vuelve a barajar y regresa a la primera carta. **Salir** pide confirmación.
-- Al pasar de la última carta aparece **"Se acabaron las cartas"** con papel picado.
-- El orden del mazo y la carta actual **sobreviven a rotaciones y al cierre del proceso** (`ViewModel` + `SavedStateHandle`).
-
-| Selección | Juego | Tablet |
-|---|---|---|
-| ![](docs/images/comp-seleccion.png) | ![](docs/images/comp-juego.png) | ![](docs/images/comp-tablet.png) |
 
 ### Arquitectura
 
@@ -77,10 +96,9 @@ android/app/src/main/java/com/diegoibarra/loteria/
     └── theme/Theme.kt       # Colores y tema Material 3
 ```
 
-Las pruebas unitarias de `Boards` (`./gradlew testDebugUnitTest`) verifican tableros distintos, el máximo de coincidencias, el reparto parejo y el mínimo calculado.
-### Versiones
+Todo se guarda en el almacenamiento privado de la app: sin cuentas, sin red y sin permisos de almacenamiento (las imágenes llegan por el Photo Picker nativo).
 
-Son las versiones estables más recientes compatibles con **Android Studio Rabbit 2 (2026.2.2)** a la fecha del proyecto:
+### Versiones
 
 | Componente | Versión |
 |---|---|
@@ -92,95 +110,85 @@ Son las versiones estables más recientes compatibles con **Android Studio Rabbi
 | kotlinx.serialization | 1.13.0 |
 | Palette | 1.1.0 |
 | compileSdk / targetSdk / minSdk | 37 / 37 / 26 |
-| JDK | 17+ (se usa el JBR de Android Studio) |
+| JDK | 17+ (el JBR de Android Studio sirve) |
 
-### Compilar e instalar
+Compatibles con **Android Studio Rabbit 2 (2026.2.2)**.
 
-**Con Android Studio:** usa *File › Open*, elige la carpeta `android/` y pulsa ▶ *Run*.
+---
 
-**Desde la terminal** (Windows PowerShell), sin abrir Android Studio:
+## Instalar
+
+**APK:** descárgalo de [Releases](https://github.com/iDiegoIbarra/Loteria/releases). Cada etiqueta `v*` lo genera con GitHub Actions.
+
+**Compilar:**
 
 ```powershell
 cd android
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-.\gradlew.bat assembleDebug    # APK en app/build/outputs/apk/debug/
-.\gradlew.bat installDebug     # Instala en el dispositivo conectado
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"   # o cualquier JDK 17+
+.\gradlew.bat testDebugUnitTest assembleDebug   # pruebas y APK en app/build/outputs/apk/debug/
+.\gradlew.bat installDebug                      # instala en el dispositivo conectado
 ```
 
-Gradle crea `local.properties` automáticamente si `ANDROID_HOME` está definido. Si no, créalo con `sdk.dir=C\:\\Users\\<tú>\\AppData\\Local\\Android\\Sdk`.
+Con Android Studio: *File › Open* → carpeta `android/` → ▶ *Run*.
 
-**Conectar un Galaxy:**
-1. Activa *Opciones de desarrollador* y *Depuración USB*.
-2. Conéctalo con un cable USB-C **de datos**, directo a la PC.
-3. En la notificación de USB elige *Transferir archivos*.
-4. Acepta "¿Permitir depuración USB?".
-5. Verifica la conexión con `adb devices`.
+**Conectar un Galaxy:** activa *Opciones de desarrollador* y *Depuración USB*, conecta un cable USB-C de datos, elige *Transferir archivos* y acepta "¿Permitir depuración USB?". Comprueba con `adb devices`.
 
-Para cargar las cartas de prueba, cópialas al dispositivo y añádelas desde la app con el Photo Picker:
+**Probar con la baraja de ejemplo:**
 
 ```powershell
-adb push cards/normalized/. /sdcard/Pictures/Loteria/
+adb push cards/ejemplo/. /sdcard/Pictures/LoteriaEjemplo/
 ```
 
-## Las cartas
+## Herramientas
 
-Las 54 cartas originales eran capturas de pantalla con **marcos negros de grosor variable** y tamaños ligeramente distintos. [`tools/cards_tool.py`](tools/cards_tool.py) hace lo siguiente:
-
-1. Escanea cada carta desde las orillas hacia adentro: salta una franja clara opcional de la captura y luego el marco **negro real** (los tres canales < 40, para no confundirlo con fondos azul marino).
-2. Recorta a la proporción común (≈ 0.706) quitando a lo más un par de píxeles de margen, **sin deformar** la imagen.
-3. Redimensiona a **1500 × 2125 px** y empaqueta el resultado en un zip.
-
-![Cartas normalizadas](docs/images/cartas-normalizadas.png)
+### Baraja de ejemplo
 
 ```powershell
-pip install pillow numpy
-# Pon las capturas originales en cards/source/ (no se versionan)
-python tools/cards_tool.py build
+pip install pillow
+python tools/baraja_ejemplo.py          # -> cards/ejemplo/Loteria_01.jpg … Loteria_24.jpg
 ```
 
-En la app no hace falta normalizar nada: el editor ajusta cualquier imagen al molde de la carta.
+### Tableros en PDF
 
-## Los tableros imprimibles
-
-Son **24 tablas 4×4 distintas** en PDF tamaño **Carta**, pensadas para **Opalina blanca**.
-
-- Cada carta aparece **7 u 8 veces** entre todas las tablas.
-- Dos tablas comparten **como máximo 7 cartas**, para que rara vez ganen dos jugadores a la vez.
-- El script **verifica** que ninguna tabla se repita.
-- Cada hoja lleva solo las 16 cartas, de ≈ 45 × 64 mm cada una, y un pie discreto "Tabla 07 de 24".
-
-| Archivo | Uso |
-|---|---|
-| [`Loteria_Tableros_Imprenta.pdf`](tools/tableros/output/Loteria_Tableros_Imprenta.pdf) | Imprenta: Carta + 3 mm de rebase, con TrimBox y BleedBox definidos |
-| [`Loteria_Tableros_Casa.pdf`](tools/tableros/output/Loteria_Tableros_Casa.pdf) | Impresora de casa (Canon Pixma G3160): Carta exacta con margen de 6.35 mm |
-| [`Loteria_Tableros_Lista.txt`](tools/tableros/output/Loteria_Tableros_Lista.txt) | Qué cartas lleva cada tabla |
-
-![Tablas](docs/images/tablas.png)
+Generan tableros únicos para cualquier carpeta de cartas, con el mismo reparto que la app.
 
 ```powershell
 pip install reportlab pillow
-python tools/tableros/tableros.py   # Regenera los PDF en tools/tableros/output/
+python tools/tableros/tableros.py --cards cards/ejemplo --boards 12 --side 3
+python tools/tableros/tableros.py --cards C:\mis\cartas --boards 24 --side 4 --out salida
 ```
 
-Las indicaciones de impresión están en [`docs/IMPRESION.md`](docs/IMPRESION.md).
+Salen dos PDF tamaño Carta (casa e imprenta con 3 mm de rebase) y una lista de las cartas de cada tabla. Las indicaciones de impresión están en [`docs/IMPRESION.md`](docs/IMPRESION.md).
+
+![Tableros de ejemplo](docs/images/tablas-ejemplo.png)
+
+### Limpiar cartas capturadas de pantalla
+
+Si tus cartas vienen de capturas con marco negro y tamaños distintos, [`tools/cards_tool.py`](tools/cards_tool.py) detecta el área de cada carta, quita el marco y las deja todas a 1500 × 2125 px sin deformarlas.
+
+```powershell
+pip install pillow numpy
+# Pon las capturas en cards/source/ (no se versionan)
+python tools/cards_tool.py build        # -> cards/normalized/ y build/Cards_normalizadas.zip
+```
 
 ## Diseño
 
-El diseño se hizo con la skill **[Impeccable](https://impeccable.style)** siguiendo la guía de diseño de **Samsung One UI**:
-- Zona de visualización arriba e interacción abajo.
-- Diálogos al pie de la pantalla.
-- Márgenes de 24 dp.
-- Esquinas muy redondeadas.
-- Modo selección con pulsación larga.
+Diseñada con la skill **[Impeccable](https://impeccable.style)** sobre la guía de **Samsung One UI**: zona de visualización arriba e interacción abajo, diálogos al pie, márgenes de 24 dp, esquinas muy redondeadas y modo selección con pulsación larga. Lleva un muro rosa mexicano con papel picado como carácter festivo.
 
-Los detalles están en [`docs/DESIGN.md`](docs/DESIGN.md) y el contexto del producto en [`docs/PRODUCT.md`](docs/PRODUCT.md). Para ver los comps interactivos, abre [`design/comps/loteria-comps.html`](design/comps/loteria-comps.html) con un servidor local desde la raíz del repo:
+Detalles en [`docs/DESIGN.md`](docs/DESIGN.md) y contexto en [`docs/PRODUCT.md`](docs/PRODUCT.md). Para ver los comps, sirve el repo con `python -m http.server 8000` y abre `http://localhost:8000/design/comps/v2-juegos-editor.html`.
 
-```powershell
-python -m http.server 8000   # luego abre http://localhost:8000/design/comps/loteria-comps.html
-```
+![Galería v1](docs/images/comp-galeria.png)
 
-## Créditos
+## Cambios
 
-- Proyecto personal de **Diego Ibarra**. Las ilustraciones de las cartas son de su autoría.
-- Tipografía **Roboto** (Google), bajo [SIL Open Font License 1.1](https://openfontlicense.org/).
+- **v2 — Juegos y editor de cartas:** varios juegos con sus cartas y tableros; editor con molde clásico, colores automáticos, gestos y guías; mínimo de cartas; visor de tableros; exportación PDF; migración desde la v1.
+- **v1 — Presentador:** galería de imágenes, juego con baraja Fisher–Yates, tableros en PDF desde scripts.
+
+## Licencia
+
+- Código y baraja de ejemplo: [MIT](LICENSE) © 2026 Diego Ibarra.
+- Tipografías **Roboto** y **Lexend**: [SIL Open Font License 1.1](licenses/).
 - Íconos de interfaz basados en **Material Icons** (Google), bajo Apache 2.0.
+
+Las cartas que crees en la app son tuyas: viven solo en tu dispositivo.

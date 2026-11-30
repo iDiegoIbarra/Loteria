@@ -3,7 +3,7 @@
 Uso (desde la raíz del repo):
   python tools/cards_tool.py build                 # cards/source/*.jpg -> cards/normalized + build/Cards_normalizadas.zip
   python tools/cards_tool.py check Loteria_05.jpg  # hoja de contacto con el recuadro detectado
-  python tools/cards_tool.py sheet-out             # hoja de contacto de las 54 cartas normalizadas
+  python tools/cards_tool.py sheet-out             # hoja de contacto de las cartas normalizadas
 """
 import glob
 import os
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "cards", "source")       # capturas originales (no versionadas)
-OUT = os.path.join(REPO, "cards", "normalized")   # 54 cartas limpias de 1500x2125
+OUT = os.path.join(REPO, "cards", "normalized")   # cartas limpias de 1500x2125 (no versionadas)
 PREVIEW = os.path.join(REPO, "build", "preview")  # hojas de contacto para revisar
 TARGET = (1500, 2125)  # ~0.706, mediana de las cartas
 

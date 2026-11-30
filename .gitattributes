@@ -1,7 +1,13 @@
+# Finales de línea LF en el repo; los .bat de Windows conservan CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
 *.jpg  binary
+*.jpeg binary
 *.png  binary
+*.webp binary
 *.pdf  binary
 *.ttf  binary
 *.jar  binary
-gradlew      text eol=lf
-*.bat        text eol=crlf
+*.bundle binary

@@ -10,9 +10,18 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Herramientas
-build/
+# Firma de release (nunca al repo)
+*.jks
+*.keystore
+keystore.properties
+
+# Cartas personales: viven en un repo privado aparte
 cards/source/
+cards/normalized/
+
+# Salidas de herramientas
+build/
+tools/tableros/output/
 tools/tableros/img/
 __pycache__/
 *.pyc

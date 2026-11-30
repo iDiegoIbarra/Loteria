@@ -18,6 +18,7 @@ Genera:
   Loteria_Tableros_Casa.pdf      -> Carta exacta, margen blanco seguro para Canon Pixma G3160.
   Loteria_Tableros_Lista.txt     -> qué cartas lleva cada tabla (para verificar).
 """
+import argparse
 import glob
 import itertools
 import os
@@ -31,7 +32,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-CARDS_DIR = os.path.join(os.path.dirname(os.path.dirname(BASE)), "cards", "normalized")
+CARDS_DIR = os.path.join(os.path.dirname(os.path.dirname(BASE)), "cards", "ejemplo")
+CARD_FILES = []  # rutas de las cartas; la carta n es CARD_FILES[n - 1]
 OUTPUT = os.path.join(BASE, "output")
 CACHE = os.path.join(BASE, "img")
 FONTS = os.path.join(BASE, "fonts")
@@ -42,7 +44,8 @@ INK2 = HexColor("#5C5C5C")
 
 LETTER_W, LETTER_H = 215.9 * mm, 279.4 * mm
 BLEED = 3 * mm
-N_BOARDS, SIZE, MAX_OVERLAP = 24, 16, 7
+N_BOARDS, SIDE = 24, 4
+SIZE, MAX_OVERLAP = SIDE * SIDE, SIDE * SIDE // 2
 CARD_RATIO = 1500 / 2125
 
 pdfmetrics.registerFont(TTFont("Roboto-Light", os.path.join(FONTS, "Roboto-Light.ttf")))
@@ -53,7 +56,7 @@ pdfmetrics.registerFont(TTFont("Roboto", os.path.join(FONTS, "Roboto-Regular.ttf
 # ---------- Reparto balanceado de cartas ----------
 
 def make_boards(card_ids, seed):
-    """24 tablas de 16 cartas: cada carta 7 u 8 veces, dos tablas comparten ≤ 7 cartas."""
+    """N_BOARDS tablas de SIZE cartas: reparto parejo, dos tablas comparten ≤ la mitad de sus casillas."""
     rng = random.Random(seed)
     total = N_BOARDS * SIZE
     base, extra = divmod(total, len(card_ids))
@@ -105,7 +108,7 @@ def verify(layout, card_ids):
     worst = max(len(a & b) for a, b in itertools.combinations(sets, 2))
     assert worst <= MAX_OVERLAP, worst
     counts = {c: sum(c in s for s in sets) for c in card_ids}
-    assert set(counts.values()) <= {7, 8}, counts
+    assert max(counts.values()) - min(counts.values()) <= 1, counts
     return worst, counts
 
 
@@ -113,9 +116,10 @@ def verify(layout, card_ids):
 
 def prepared(card_no):
     os.makedirs(CACHE, exist_ok=True)
-    out = os.path.join(CACHE, f"Loteria_{card_no:02d}.jpg")
+    src = CARD_FILES[card_no - 1]
+    out = os.path.join(CACHE, f"{abs(hash(src)) % 10**10}_{os.path.basename(src)}.jpg")
     if not os.path.exists(out):
-        im = Image.open(os.path.join(CARDS_DIR, f"Loteria_{card_no:02d}.jpg")).convert("RGB")
+        im = Image.open(src).convert("RGB")
         im.resize((720, 1020), Image.LANCZOS).save(out, quality=90, optimize=True)
     return out
 
@@ -191,15 +195,15 @@ def draw_board(c, number, cells, page_w, page_h, trim, full_bleed):
 
     avail_h = LETTER_H - 2 * safe - footer
     avail_w = LETTER_W - 2 * safe
-    card_h = min((avail_h - 3 * gap) / 4, ((avail_w - 3 * gap) / 4) / CARD_RATIO)
+    card_h = min((avail_h - (SIDE - 1) * gap) / SIDE, ((avail_w - (SIDE - 1) * gap) / SIDE) / CARD_RATIO)
     card_w = card_h * CARD_RATIO
-    grid_w = 4 * card_w + 3 * gap
-    grid_h = 4 * card_h + 3 * gap
+    grid_w = SIDE * card_w + (SIDE - 1) * gap
+    grid_h = SIDE * card_h + (SIDE - 1) * gap
     gx = tx + (LETTER_W - grid_w) / 2
     grid_top = ty + safe + footer + grid_h + (avail_h - grid_h) / 2
 
     for i, card_no in enumerate(cells):
-        r, col = divmod(i, 4)
+        r, col = divmod(i, SIDE)
         x = gx + col * (card_w + gap)
         y = grid_top - (r + 1) * card_h - r * gap
         c.saveState()
@@ -235,8 +239,18 @@ def render(path, layout, full_bleed):
 
 
 def main():
-    ids = sorted(int(os.path.basename(p)[8:10]) for p in glob.glob(os.path.join(CARDS_DIR, "Loteria_*.jpg")))
-    assert len(ids) == 54, len(ids)
+    global CARDS_DIR, OUTPUT, N_BOARDS, SIDE, SIZE, MAX_OVERLAP
+    ap = argparse.ArgumentParser(description="Genera tableros de Lotería en PDF (Carta, casa e imprenta).")
+    ap.add_argument("--cards", default=CARDS_DIR, help="carpeta con las cartas (.jpg/.png), en orden por nombre")
+    ap.add_argument("--boards", type=int, default=24, help="número de tableros (24 por defecto)")
+    ap.add_argument("--side", type=int, choices=(3, 4), default=4, help="tamaño del tablero: 4 (4×4) o 3 (3×3)")
+    ap.add_argument("--out", default=OUTPUT, help="carpeta de salida")
+    args = ap.parse_args()
+    CARDS_DIR, OUTPUT, N_BOARDS, SIDE = args.cards, args.out, args.boards, args.side
+    SIZE, MAX_OVERLAP = SIDE * SIDE, SIDE * SIDE // 2
+    CARD_FILES[:] = sorted(p for p in glob.glob(os.path.join(CARDS_DIR, "*")) if p.lower().endswith((".jpg", ".jpeg", ".png")))
+    ids = list(range(1, len(CARD_FILES) + 1))
+    assert len(ids) >= SIZE, f"Se necesitan al menos {SIZE} cartas en {CARDS_DIR}"
     os.makedirs(OUTPUT, exist_ok=True)
     seed, layout = solve(ids)
     worst, counts = verify(layout, ids)
@@ -245,7 +259,7 @@ def main():
     with open(os.path.join(OUTPUT, "Loteria_Tableros_Lista.txt"), "w", encoding="utf-8") as f:
         f.write("Cartas por tabla (filas de izquierda a derecha, de arriba abajo)\n\n")
         for n, cells in enumerate(layout, start=1):
-            rows = [" ".join(f"{x:02d}" for x in cells[r * 4:(r + 1) * 4]) for r in range(4)]
+            rows = [" ".join(f"{x:02d}" for x in cells[r * SIDE:(r + 1) * SIDE]) for r in range(SIDE)]
             f.write(f"Tabla {n:02d}:  " + "  |  ".join(rows) + "\n")
     for name, bleed in (("Loteria_Tableros_Imprenta.pdf", True), ("Loteria_Tableros_Casa.pdf", False)):
         w, h = render(os.path.join(OUTPUT, name), layout, bleed)

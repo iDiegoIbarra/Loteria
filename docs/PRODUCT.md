@@ -7,7 +7,7 @@
 android
 
 ## Users
-Diego y su familia. Un "cantor" sostiene un Galaxy S26 Ultra o una Galaxy Tab S11 Ultra y voltea la pantalla hacia los jugadores para mostrar cada carta mientras la canta. Se juega en reuniones familiares y fiestas en casa, casi siempre con mucha luz.
+Familias y grupos que arman su propia lotería con fotos o dibujos (el caso original: Diego y su familia). Un "cantor" sostiene un Galaxy S26 Ultra o una Galaxy Tab S11 Ultra y voltea la pantalla hacia los jugadores para mostrar cada carta mientras la canta. Se juega en reuniones familiares y fiestas en casa, casi siempre con mucha luz.
 
 ## Product Purpose
 "Lotería" es un presentador digital de cartas de lotería personalizadas. Reemplaza la baraja física: el usuario carga sus propias imágenes, la app las baraja y las presenta en grande, una por una. Éxito: los jugadores leen la carta a distancia sin esfuerzo y el cantor nunca pierde el ritmo del juego.
